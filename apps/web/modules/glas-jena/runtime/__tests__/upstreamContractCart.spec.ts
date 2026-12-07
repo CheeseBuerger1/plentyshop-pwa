@@ -8,7 +8,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { shippingProviderGetters } from '@plentymarkets/shop-api';
-import { BLOCKED_SET_COOKIES, PLENTY_SESSION_COOKIE, PWA_SESSION_COOKIE } from '../utils/cartShipping';
+import {
+  BLOCKED_SET_COOKIES,
+  CLIENT_IP_HEADER,
+  PLENTY_SESSION_COOKIE,
+  PWA_SESSION_COOKIE,
+  VIEWER_ADDRESS_HEADER,
+} from '../utils/cartShipping';
 
 /* Vitest runs in apps/web (the Nuxt test environment gives no file URL for this module) */
 const readApp = (path: string) => readFileSync(join(process.cwd(), 'app', path), 'utf8');
@@ -22,15 +28,21 @@ describe('upstream contract of the glas-jena module: cart page', () => {
     const copy = readModule('pages/GlasJenaCart.vue');
     /*
      * The copy adds the introduction and GlasJenaCartShipping in place of the coupon field (the shop has no coupons);
-     * everything else has to be the same as in the original
+     * everything else has to be the same as in the original. Since v2.53.0 the original wraps the coupon field with the
+     * module areas cart.aboveCoupon/cart.belowCoupon (for the B2B extension, which the shop does not use): the copy
+     * leaves them out with the coupon field
      */
     for (const part of [
-      '<Coupon v-if="viewport.isLessThan(\'lg\')" class="mb-2" />',
-      '<Coupon v-if="viewport.isGreaterOrEquals(\'lg\')" class="mb-5" />',
+      '<div v-if="viewport.isLessThan(\'lg\')" class="mb-2">',
+      '<div v-if="viewport.isGreaterOrEquals(\'lg\')" class="mb-5">',
+      '<ModuleComponentRendering area="cart.aboveCoupon" />',
+      '<Coupon />',
+      '<ModuleComponentRendering area="cart.belowCoupon" />',
     ]) {
       expect(original).toContain(part);
       expect(copy).not.toContain(part);
     }
+    expect(copy).not.toContain('<Coupon');
     for (const part of [
       'name="checkout"',
       ':heading="t(\'cart.myCart\')"',
@@ -134,10 +146,26 @@ describe('upstream contract of the glas-jena module: cart page', () => {
       ? '@plentymarkets/shop-api/node_modules/axios/package.json'
       : 'axios/package.json';
     expect(JSON.parse(readPackage(middlewareAxios)).version).toBe(pinnedAxios);
-    /* The shop passes the browser's user agent on to the middleware */
+    /*
+     * The shop passes the browser's user agent and CloudFront's visitor address on to the middleware, which sends the
+     * visitor's IP address to PlentyONE (shop-api 0.192); the route does the same (getViewerIp in utils/cartShipping.ts)
+     */
     expect(readPackage('@plentymarkets/shop-core/dist/runtime/plugins/sdk.js')).toContain(
-      'useRequestHeaders(["cookie", "x-plenty-debug-mode", "x-plenty-debug", "user-agent"])',
+      'useRequestHeaders([...SSR_FORWARDED_REQUEST_HEADERS])',
     );
+    expect(readPackage('@plentymarkets/shop-core/dist/runtime/utils/sdk/sdk.request.headers.js')).toMatch(
+      /SSR_FORWARDED_REQUEST_HEADERS = \[[^\]]*"user-agent",\s*"cloudfront-viewer-address"\s*\]/,
+    );
+    for (const part of [
+      `const CLOUDFRONT_VIEWER_ADDRESS_HEADER = '${VIEWER_ADDRESS_HEADER}';`,
+      `const CLIENT_IP_HEADER = '${CLIENT_IP_HEADER}';`,
+      'const viewerIp = getViewerIp(config._middlewareRequestHeaders?.[CLOUDFRONT_VIEWER_ADDRESS_HEADER]);',
+      'request.headers[CLIENT_IP_HEADER] = viewerIp;',
+      'const ipv4WithPort = /^([^:]+):\\d+$/.exec(address);',
+      'const bracketed = /^\\[([^\\]]+)\\](?::\\d+)?$/.exec(address);',
+    ]) {
+      expect(middleware).toContain(part);
+    }
   });
 
   it('should find the addresses of the cart by which the country of delivery is fixed (isShippingCountryLocked)', () => {
