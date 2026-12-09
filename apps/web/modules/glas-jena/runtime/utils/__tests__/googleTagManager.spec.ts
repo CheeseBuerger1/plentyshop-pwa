@@ -1,81 +1,93 @@
-import { runInNewContext } from 'node:vm';
 import {
   CONSENT_COOKIE,
   getConsentState,
-  getGtmHeadScript,
+  getGtag,
+  getGtmScript,
   GTM_CONTAINER_ID,
   GTM_COOKIE_GROUP,
   GTM_COOKIE_NAME,
-  GTM_LOADER,
+  GTM_SCRIPT_KEY,
+  hasStoredGtmConsent,
+  pushGtmStart,
 } from '../googleTagManager';
 import type { GtagWindow } from '../types';
-
-const GTM_URL = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
-
-/** Runs the head script with the given cookies; returns the data layer, the loaded scripts and the loader. */
-const runHeadScript = (cookie: string) => {
-  const appended: { src?: string }[] = [];
-  const window: GtagWindow = {};
-  const document = {
-    cookie,
-    head: { appendChild: (element: { src?: string }) => appended.push(element) },
-    createElement: () => ({}),
-  };
-  runInNewContext(getGtmHeadScript(), { window, document, Date });
-  const commands = () =>
-    (window.dataLayer ?? []).map((entry) =>
-      entry && typeof entry === 'object' && 'length' in entry ? Array.from(entry as ArrayLike<unknown>) : entry,
-    );
-  return { commands, appended, load: () => window[GTM_LOADER]?.() };
-};
 
 const consentCookie = (accepted: boolean) =>
   `${CONSENT_COOKIE}=${encodeURIComponent(
     JSON.stringify({ hash: 'x', groups: { [GTM_COOKIE_GROUP]: { [GTM_COOKIE_NAME]: accepted } } }),
   )}`;
 
-describe('getGtmHeadScript', () => {
-  it('should set the consent default to denied and load nothing without consent', () => {
-    const { commands, appended } = runHeadScript('');
+/** The data layer entries, with the `arguments` objects of gtag as arrays. */
+const entries = (target: GtagWindow) =>
+  (target.dataLayer ?? []).map((entry) =>
+    entry && typeof entry === 'object' && 'length' in entry ? Array.from(entry as ArrayLike<unknown>) : entry,
+  );
 
-    expect(commands()).toEqual([['consent', 'default', getConsentState(false)]]);
-    expect(appended).toHaveLength(0);
+describe('getGtag', () => {
+  it('should create the data layer and push the arguments of a command', () => {
+    const target: GtagWindow = {};
+
+    getGtag(target)('consent', 'default', getConsentState(false));
+
+    expect(entries(target)).toEqual([['consent', 'default', getConsentState(false)]]);
   });
 
-  it('should grant the consent and load the container right away if the visitor accepted it before', () => {
-    const { commands, appended } = runHeadScript(`other=1; ${consentCookie(true)}`);
+  it('should push the arguments object, as GTM only reads commands in that form', () => {
+    const target: GtagWindow = {};
 
-    expect(commands()[0]).toEqual(['consent', 'default', getConsentState(false)]);
-    expect(commands()[1]).toEqual(['consent', 'update', getConsentState(true)]);
-    expect(commands()[2]).toMatchObject({ event: 'gtm.js' });
-    expect(appended.map(({ src }) => src)).toEqual([GTM_URL]);
+    getGtag(target)('event', 'x');
+
+    expect(Array.isArray(target.dataLayer?.[0])).toBe(false);
   });
 
-  it('should load nothing if the visitor declined or the cookie is broken', () => {
-    for (const cookie of [consentCookie(false), `${CONSENT_COOKIE}=%7Bbroken`]) {
-      const { commands, appended } = runHeadScript(cookie);
-      expect(commands()).toHaveLength(1);
-      expect(appended).toHaveLength(0);
+  it('should keep a gtag and data layer that the page already has', () => {
+    const existing = vi.fn();
+    const target: GtagWindow = { dataLayer: ['earlier'], gtag: existing };
+
+    getGtag(target)('event', 'x');
+
+    expect(existing).toHaveBeenCalledWith('event', 'x');
+    expect(target.dataLayer).toEqual(['earlier']);
+  });
+});
+
+describe('hasStoredGtmConsent', () => {
+  it('should find the consent among other cookies', () => {
+    expect(hasStoredGtmConsent(`other=1; ${consentCookie(true)}; last=2`)).toBe(true);
+    expect(hasStoredGtmConsent(consentCookie(true))).toBe(true);
+  });
+
+  it('should be false if the visitor declined, did not choose or the cookie is broken', () => {
+    for (const cookie of [
+      '',
+      'other=1',
+      consentCookie(false),
+      `${CONSENT_COOKIE}=%7Bbroken`,
+      `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ hash: 'x' }))}`,
+      `x${consentCookie(true)}`,
+    ]) {
+      expect(hasStoredGtmConsent(cookie)).toBe(false);
     }
   });
+});
 
-  it('should load the container only once when the loader is called after the consent', () => {
-    const { commands, appended, load } = runHeadScript('');
-
-    load();
-    load();
-
-    expect(appended.map(({ src }) => src)).toEqual([GTM_URL]);
-    expect(commands()).toHaveLength(2);
-    expect(commands()[1]).toMatchObject({ event: 'gtm.js' });
+describe('getGtmScript', () => {
+  it('should load the container asynchronously under a fixed key', () => {
+    expect(getGtmScript()).toEqual({
+      key: GTM_SCRIPT_KEY,
+      src: `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`,
+      async: true,
+    });
   });
+});
 
-  it('should not load the container a second time after loading it for a returning visitor', () => {
-    const { appended, load } = runHeadScript(consentCookie(true));
+describe('pushGtmStart', () => {
+  it('should push the start event that GTM expects before its script', () => {
+    const target: GtagWindow = { dataLayer: ['consent'] };
 
-    load();
+    pushGtmStart(target, 123);
 
-    expect(appended).toHaveLength(1);
+    expect(target.dataLayer).toEqual(['consent', { 'gtm.start': 123, event: 'gtm.js' }]);
   });
 });
 
