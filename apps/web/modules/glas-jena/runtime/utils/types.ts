@@ -6,11 +6,15 @@ export type ConsentState = Record<ConsentType, 'granted' | 'denied'>;
 /** The `gtag` command function: pushes its `arguments` object into the data layer. */
 export type Gtag = (...args: unknown[]) => void;
 
-/**
- * The globals of the head script (the shop declares `window.dataLayer` with gtag-only types); `glasJenaLoadGtm` loads
- * the container once, see googleTagManager.ts.
- */
-export type GtagWindow = { dataLayer?: unknown[]; gtag?: Gtag; glasJenaLoadGtm?: () => void };
+/** The globals of Google Tag Manager (the shop declares `window.dataLayer` with gtag-only types), see googleTagManager.ts. */
+export type GtagWindow = { dataLayer?: unknown[]; gtag?: Gtag };
+
+/** The container's script in the page head, see googleTagManager.ts. */
+export interface GtmScript {
+  key: string;
+  src: string;
+  async: boolean;
+}
 
 /** The `purchase` event in the data layer, see purchaseTracking.ts. */
 export interface PurchaseEvent {

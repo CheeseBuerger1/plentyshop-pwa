@@ -8,7 +8,6 @@ import {
   defineNuxtModule,
 } from 'nuxt/kit';
 import type { ModuleDependencies, Nuxt, NuxtPage } from 'nuxt/schema';
-import { getGtmHeadScript } from './runtime/utils/googleTagManager';
 import { DESKTOP_NAVIGATION_BREAKPOINT, DESKTOP_NAVIGATION_MIN_WIDTH } from './runtime/utils/navigation';
 import { ACCOUNT_MENU_BREAKPOINT, ACCOUNT_MENU_MIN_WIDTH } from './runtime/utils/accountMenu';
 import { SHIPPING_COUNTRY_ROUTE } from './runtime/utils/cartShipping';
@@ -403,10 +402,8 @@ export default defineNuxtModule({
 
     /*
      * Google Tag Manager, loaded only with the visitor's consent, and the `purchase` event for Google Ads, see
-     * utils/googleTagManager.ts and utils/purchaseTracking.ts.
+     * utils/googleTagManager.ts and utils/purchaseTracking.ts. Without an inline head script (plentyONE build scan).
      */
-    nuxt.options.app.head.script ??= [];
-    nuxt.options.app.head.script.unshift({ key: 'glas-jena-gtm', innerHTML: getGtmHeadScript() });
     addPlugin({ src: resolve('./runtime/plugins/googleTagManager.server'), mode: 'server' });
     addPlugin({ src: resolve('./runtime/plugins/googleTagManager.client'), mode: 'client' });
     nuxt.hook('i18n:registerModule', (register) =>
