@@ -77,6 +77,32 @@ export const toBrowserSetCookies = (setCookies: string[], keepDomain = false) =>
 export const getMiddlewareUserAgent = (browserUserAgent: string | undefined, axiosVersion: string) =>
   browserUserAgent || `axios/${axiosVersion}`;
 
+/** Header of CloudFront with the visitor's address (`ip:port`), set on every request to the shop's server. */
+export const VIEWER_ADDRESS_HEADER = 'cloudfront-viewer-address';
+/** Header by which the middleware tells PlentyONE the visitor's IP address (since shop-api 0.192). */
+export const CLIENT_IP_HEADER = 'x-client-ip';
+
+const IPV4 = /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/;
+const IPV6 = /^[\da-f:.]+$/i;
+
+/**
+ * The visitor's IP address from the CloudFront header (`1.2.3.4:5678` or `[2001:db8::1]:5678`), like `getViewerIp` of
+ * the middleware, so the route calls PlentyONE with the same address as all other calls of the session; `undefined`
+ * without a valid address (local development has no CloudFront).
+ */
+export const getViewerIp = (value: string | undefined) => {
+  const address = value?.trim();
+  if (!address) {
+    return undefined;
+  }
+  const candidate = /^\[([^\]]+)\](?::\d+)?$/.exec(address)?.[1] ?? /^([^:]+):\d+$/.exec(address)?.[1] ?? address;
+  if (IPV4.test(candidate)) {
+    return candidate;
+  }
+  /* Browser-safe check (this file is also used in the browser, so without node:net like the middleware) */
+  return candidate.includes(':') && IPV6.test(candidate) ? candidate : undefined;
+};
+
 /**
  * The shop language of a request body for the `locale` header, like the middleware sends it with every call (two
  * letters, see `getI18nLocale` of shop-core), or `null`.
