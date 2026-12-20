@@ -271,16 +271,13 @@ describe('upstream contract of the glas-jena module', () => {
   });
 
   it('should render the legal texts in a no-preflight box directly in main', () => {
-    /* glas-jena.css styles the legal texts via `main > .no-preflight` */
+    /* glas-jena.css styles them via `main > .no-preflight`; since v2.54.1 mostly in the layout with breadcrumbs */
     expect(readApp('layouts/default.vue')).toMatch(/<main>\s*<slot \/>\s*<\/main>/);
-    for (const page of [
-      'legal-disclosure',
-      'terms-and-conditions',
-      'privacy-policy',
-      'cancellation-rights',
-      'declaration-of-accessibility',
-    ]) {
-      expect(readApp(`pages/${page}.vue`)).toMatch(/<template>\s*<div class="[^"]*\bno-preflight\b[^"]*" v-html=/);
+    const box =
+      /<template>\s*(?:<NuxtLayout name="default" :breadcrumbs="breadcrumbs">\s*)?<div class="[^"]*\bno-preflight\b[^"]*" v-html=/;
+    const pages = ['legal-disclosure', 'terms-and-conditions', 'privacy-policy', 'cancellation-rights'];
+    for (const page of [...pages, 'declaration-of-accessibility']) {
+      expect(readApp(`pages/${page}.vue`)).toMatch(box);
     }
   });
 
@@ -335,7 +332,7 @@ describe('upstream contract of the glas-jena module', () => {
       /data-testid="category-layout">\s*<h1/,
     );
     expect(readApp('pages/contact.vue')).toMatch(
-      /<NuxtLayout name="default">\s*<div[^>]*>\s*<h1 class="[^"]*typography-headline-3/,
+      /<NuxtLayout name="default" :breadcrumbs="breadcrumbs">\s*<div[^>]*>\s*<h1 class="[^"]*typography-headline-3/,
     );
   });
 
