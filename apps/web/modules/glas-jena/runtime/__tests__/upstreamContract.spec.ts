@@ -19,7 +19,7 @@ import {
   SEARCH_ROUTE,
   TAG_ROUTE,
 } from '../utils/pageBanner';
-import { CONSENT_COOKIE, GTM_COOKIE_GROUP } from '../utils/googleTagManager';
+import { GTM_COOKIE_GROUP } from '../utils/googleTagManager';
 import { CONFIRMATION_ORDER_STATE, CONFIRMATION_ROUTE } from '../utils/purchaseTracking';
 import { LTS_REDIRECTS } from '../utils/ltsRedirect';
 /* The contract test runs without the Nuxt auto-imports */
@@ -364,15 +364,6 @@ describe('upstream contract of the glas-jena module', () => {
     expect(readApp('utils/paths.ts')).toContain("accountMyOrders: '/my-account/my-orders'");
   });
 
-  it('should find the global t() that applies the texts of the translation editor (translated. prefix)', () => {
-    const useT = readFileSync(
-      join(WEB_DIR, '../../node_modules/@plentymarkets/shop-core/dist/runtime/composables/useT.js'),
-      'utf8',
-    );
-
-    expect(useT).toContain('translated.');
-  });
-
   it('should find the order date getter that the module replaces (date without time)', () => {
     expect(readApp('pages/my-account/my-orders.vue')).toContain('orderGetters.getDate(order, locale)');
     expect(readApp('components/OrderDetails/OrderDetails.vue')).toContain('orderGetters.getDate(order, locale)');
@@ -486,12 +477,10 @@ describe('upstream contract of the glas-jena module', () => {
   });
 
   it('should find the cookie group and the consent cookie that the Google consent relies on', () => {
+    /*
+     * The consent cookie itself (name and `{ hash, groups }`) is set by useCookieBar of shop-core. The plentyONE build
+     * check forbids reading shop-core's runtime files (EG105, 2026-12), so it is compared by hand on shop-core updates.
+     */
     expect(readApp('configuration/cookie.config.ts')).toContain(`name: '${GTM_COOKIE_GROUP}'`);
-    const cookieBar = readFileSync(
-      join(WEB_DIR, '../../node_modules/@plentymarkets/shop-core/dist/runtime/composables/useCookieBar.js'),
-      'utf8',
-    );
-    expect(cookieBar).toContain(`useCookie("${CONSENT_COOKIE}"`);
-    expect(cookieBar).toContain('consentCookie.value = { hash: state.value.data.configHash, groups: jsonCookie };');
   });
 });
