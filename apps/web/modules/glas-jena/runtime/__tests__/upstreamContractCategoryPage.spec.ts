@@ -149,13 +149,10 @@ describe('upstream contract of the glas-jena module: category page', () => {
     const settings = readApp('configuration/settings.config.ts');
     expect(settings).toContain('"default.recommended_sorting"');
     expect(settings).toContain('recommendedFirstSortingOption:');
-    /* The SDK module `plentysystems` of shop-core: a property of the provided `$sdk` that the plugin wraps */
-    const sdkPlugin = readFileSync(
-      join(process.cwd(), '../../node_modules/@plentymarkets/shop-core/dist/runtime/plugins/sdk.js'),
-      'utf8',
-    );
-    expect(sdkPlugin).toContain('plentysystems: buildModule(middlewareModule, {');
-    expect(sdkPlugin).toMatch(/provide: \{\s*sdk\s*\}/);
+    /*
+     * The plugin wraps the SDK module `plentysystems` of the `$sdk` that shop-core provides; compared by hand on
+     * shop-core updates, as the plentyONE build check forbids reading shop-core's runtime files (EG105, 2026-12).
+     */
   });
 
   it('should find the category addresses per language that the language links take (useGlasJenaLanguagePath)', () => {

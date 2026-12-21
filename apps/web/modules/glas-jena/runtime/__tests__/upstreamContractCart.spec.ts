@@ -147,15 +147,11 @@ describe('upstream contract of the glas-jena module: cart page', () => {
       : 'axios/package.json';
     expect(JSON.parse(readPackage(middlewareAxios)).version).toBe(pinnedAxios);
     /*
-     * The shop passes the browser's user agent and CloudFront's visitor address on to the middleware, which sends the
-     * visitor's IP address to PlentyONE (shop-api 0.192); the route does the same (getViewerIp in utils/cartShipping.ts)
+     * The middleware sends the visitor's IP address from CloudFront's visitor address to PlentyONE (shop-api 0.192); the
+     * route does the same (getViewerIp in utils/cartShipping.ts). That shop-core passes the browser's user agent and
+     * that header on to the middleware is compared by hand on shop-core updates: the plentyONE build check forbids
+     * reading shop-core's runtime files (EG105, 2026-12).
      */
-    expect(readPackage('@plentymarkets/shop-core/dist/runtime/plugins/sdk.js')).toContain(
-      'useRequestHeaders([...SSR_FORWARDED_REQUEST_HEADERS])',
-    );
-    expect(readPackage('@plentymarkets/shop-core/dist/runtime/utils/sdk/sdk.request.headers.js')).toMatch(
-      /SSR_FORWARDED_REQUEST_HEADERS = \[[^\]]*"user-agent",\s*"cloudfront-viewer-address"\s*\]/,
-    );
     for (const part of [
       `const CLOUDFRONT_VIEWER_ADDRESS_HEADER = '${VIEWER_ADDRESS_HEADER}';`,
       `const CLIENT_IP_HEADER = '${CLIENT_IP_HEADER}';`,
