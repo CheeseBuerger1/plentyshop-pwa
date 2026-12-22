@@ -80,13 +80,10 @@ describe('upstream contract of the glas-jena module: category page', () => {
     expect(layout).toContain('<UiButton variant="tertiary" class="@md:hidden whitespace-nowrap" @click="open">');
     expect(sidebar).toContain('<div class="p-4 flex justify-between items-center @md:hidden">');
     expect(sidebar).toContain('v-show="isOpen"');
-    /*
-     * pages/GlasJenaSearch.vue is a copy of the search page with the category list and its own breadcrumbs added (the
-     * original has its own `Home > Search` since v2.54.1)
-     */
+    /* pages/GlasJenaSearch.vue is a copy of the search page with the category list and breadcrumbs added */
     const search = readApp('pages/search.vue');
     for (const part of [
-      '<NuxtLayout name="default" :breadcrumbs="breadcrumbs">',
+      '<NuxtLayout name="default">',
       '<div data-testid="search-results" class="relative"',
       '<CategoryPageContent',
       ':title="t(\'search.searchResults\', { phrase: route.query.term })"',

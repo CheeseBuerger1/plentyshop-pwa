@@ -1,7 +1,5 @@
 <template>
-  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
-    <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
-  </NuxtLayout>
+  <div class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="getHTMLTexts()" />
 </template>
 
 <script setup lang="ts">
@@ -15,7 +13,6 @@ const { data, getLegalTexts } = useLegalInformation();
 const { getRobots, setRobotForStaticPage } = useRobots();
 
 definePageMeta({
-  layout: false,
   pageType: 'static',
 });
 
@@ -23,7 +20,6 @@ const { setPageMeta } = usePageMeta();
 
 const icon = 'page';
 setPageMeta(t('CookieBar.keys.PrivacyPolicy'), icon);
-const breadcrumbs = usePageBreadcrumbs(() => t('CookieBar.keys.PrivacyPolicy'), paths.privacyPolicy);
 
 await getLegalTexts({
   type: 'PrivacyPolicy',

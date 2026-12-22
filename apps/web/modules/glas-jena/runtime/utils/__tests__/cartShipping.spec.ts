@@ -6,7 +6,6 @@ import {
   getCartContentKey,
   getCheapestShippingMethodId,
   getMiddlewareUserAgent,
-  getViewerIp,
   getShippingChoiceKey,
   getShippingMethodLogo,
   getShippingMethodToSync,
@@ -60,16 +59,6 @@ describe('cartShipping', () => {
     expect(getMiddlewareUserAgent('Mozilla/5.0', '1.20.0')).toBe('Mozilla/5.0');
     expect(getMiddlewareUserAgent(undefined, '1.20.0')).toBe('axios/1.20.0');
     expect(getMiddlewareUserAgent('', '1.20.0')).toBe('axios/1.20.0');
-  });
-
-  it("should take the visitor's IP address from the CloudFront header like the middleware", () => {
-    expect(getViewerIp('203.0.113.7:51234')).toBe('203.0.113.7');
-    expect(getViewerIp(' 203.0.113.7 ')).toBe('203.0.113.7');
-    expect(getViewerIp('[2001:db8::1]:51234')).toBe('2001:db8::1');
-    expect(getViewerIp('2001:db8::1')).toBe('2001:db8::1');
-    for (const invalid of [undefined, '', 'localhost:3000', '999.1.1.1:80', 'not an ip', '[evil]:80']) {
-      expect(getViewerIp(invalid)).toBeUndefined();
-    }
   });
 
   it('should pass the language on only as two letters, like the middleware', () => {

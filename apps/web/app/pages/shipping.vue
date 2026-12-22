@@ -1,22 +1,20 @@
 <template>
-  <NuxtLayout name="default" :breadcrumbs="breadcrumbs">
-    <div v-if="hasEditorContent">
-      <EditableBlocks :identifier="SHIPPING_PAGE_IDENTIFIER" type="immutable" :prevent-blocks-request="true" />
-    </div>
+  <div v-if="hasEditorContent">
+    <EditableBlocks :identifier="SHIPPING_PAGE_IDENTIFIER" type="immutable" :prevent-blocks-request="true" />
+  </div>
 
-    <div v-else-if="templateText" class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="templateText" />
+  <div v-else-if="templateText" class="w-full p-5 overflow-x-auto break-words no-preflight" v-html="templateText" />
 
-    <EditableBlocks
-      v-else-if="isInEditor"
-      :identifier="SHIPPING_PAGE_IDENTIFIER"
-      type="immutable"
-      :prevent-blocks-request="true"
-    />
+  <EditableBlocks
+    v-else-if="isInEditor"
+    :identifier="SHIPPING_PAGE_IDENTIFIER"
+    type="immutable"
+    :prevent-blocks-request="true"
+  />
 
-    <div v-else class="w-full p-5 break-words flex items-center justify-center text-center min-h-[200px]">
-      {{ t('shipping.noShippingMessage') }}
-    </div>
-  </NuxtLayout>
+  <div v-else class="w-full p-5 break-words flex items-center justify-center text-center min-h-[200px]">
+    {{ t('shipping.noShippingMessage') }}
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -27,7 +25,6 @@ defineI18nRoute({
 });
 
 definePageMeta({
-  layout: false,
   pageType: 'static',
   isBlockified: true,
   type: 'immutable',
@@ -59,8 +56,7 @@ if (categoryId.value > 0) {
   await fetchCategoryTemplate(categoryId.value);
 }
 
-setPageMeta(t('legal.shippingPolicy'), 'page');
-const breadcrumbs = usePageBreadcrumbs(() => t('legal.shippingPolicy'), paths.shipping);
+setPageMeta(t('orderConfirmation.shipping'), 'page');
 
 const hasEditorContent = computed(() => pageBlocks.value.length > 0);
 

@@ -8,6 +8,7 @@ import {
   defineNuxtModule,
 } from 'nuxt/kit';
 import type { ModuleDependencies, Nuxt, NuxtPage } from 'nuxt/schema';
+import { getGtmHeadScript } from './runtime/utils/googleTagManager';
 import { DESKTOP_NAVIGATION_BREAKPOINT, DESKTOP_NAVIGATION_MIN_WIDTH } from './runtime/utils/navigation';
 import { ACCOUNT_MENU_BREAKPOINT, ACCOUNT_MENU_MIN_WIDTH } from './runtime/utils/accountMenu';
 import { SHIPPING_COUNTRY_ROUTE } from './runtime/utils/cartShipping';
@@ -118,6 +119,19 @@ export const LAYOUT_OVERRIDES: Record<string, string> = {
  * sets on <body> but which the error page (shown instead of app.vue) never had.
  */
 export const ERROR_COMPONENT_OVERRIDE = './runtime/components/GlasJenaError.vue';
+
+/**
+ * Plugins of the shop (file in app/plugins) that the module removes:
+ * - `06.clean-url.client.ts`: strips every query param missing from the PlentyONE setting `cacheKeyQueryParams` from
+ *   the address bar. That list lacks `term`, `sort`, `redirect`, `utm_*` and `gclid`, so a reloaded or shared search
+ *   would lose its term, a category its sorting, the login its way back, and Google tags (loaded only after the
+ *   cookie consent) the campaign. Canonical, hreflang and JSON-LD still use the cleaned path (useCleanQuery).
+ */
+export const REMOVED_PLUGINS = ['06.clean-url.client.ts'];
+
+/** Whether a plugin of the app (its `src`) is one of REMOVED_PLUGINS of the shop. */
+export const isRemovedPlugin = (src: string) =>
+  REMOVED_PLUGINS.some((file) => src.replace(/\\/g, '/').endsWith(`/app/plugins/${file}`));
 
 /** Own nuxt-viewport breakpoints of the module: desktop navigation (992 px) and account menu (825 px). */
 const EXTRA_VIEWPORT_BREAKPOINTS = {
@@ -314,6 +328,7 @@ export default defineNuxtModule({
       }
       /* Error page in the shop's formatting: wraps the original error.vue, see GlasJenaError.vue */
       app.errorComponent = resolve(ERROR_COMPONENT_OVERRIDE);
+      app.plugins = app.plugins.filter(({ src }) => !isRemovedPlugin(src));
     });
 
     /* Account pages without the trailing slash of the shop's URL setting, see utils/accountRedirect.ts */
@@ -388,8 +403,10 @@ export default defineNuxtModule({
 
     /*
      * Google Tag Manager, loaded only with the visitor's consent, and the `purchase` event for Google Ads, see
-     * utils/googleTagManager.ts and utils/purchaseTracking.ts. Without an inline head script (plentyONE build scan).
+     * utils/googleTagManager.ts and utils/purchaseTracking.ts.
      */
+    nuxt.options.app.head.script ??= [];
+    nuxt.options.app.head.script.unshift({ key: 'glas-jena-gtm', innerHTML: getGtmHeadScript() });
     addPlugin({ src: resolve('./runtime/plugins/googleTagManager.server'), mode: 'server' });
     addPlugin({ src: resolve('./runtime/plugins/googleTagManager.client'), mode: 'client' });
     nuxt.hook('i18n:registerModule', (register) =>

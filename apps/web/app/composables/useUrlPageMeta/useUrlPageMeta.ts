@@ -217,13 +217,8 @@ export const useUrlPageMeta: UseUrlPageMetaReturn = () => {
 
   /**
    * @description Computed robots meta content for category pages. Returns `noindex, follow`
-   * when the current page number exceeds the configured max indexed page; otherwise uses
-   * the category's own robots value from the API.
-   *
-   * The max indexed page comes from the `seoCategoryRobotsNoIndex` setting:
-   * - not set, empty, negative or non-numeric: defaults to 1 (only the first page is indexed)
-   * - `0`: no limit, every page uses the category's own robots value
-   * - `n > 0`: pages 1..n use the category's own robots value, later pages are `noindex, follow`
+   * when the current page number exceeds the configured max indexed page; otherwise falls back
+   * to the category's own robots setting.
    * @returns ComputedRef<string>
    * @example
    * ``` ts
@@ -235,8 +230,8 @@ export const useUrlPageMeta: UseUrlPageMetaReturn = () => {
     const { getNumberSetting: getSeoCategoryRobotsNoIndex } = useSiteSettings('seoCategoryRobotsNoIndex');
     const currentPage = computed(() => Number(route.query.page as string) || 1);
     const maxIndexedPage = computed(() => {
-      const value = getSeoCategoryRobotsNoIndex(defaults.DEFAULT_MAX_INDEXED_CATEGORY_PAGE);
-      return value < 0 ? defaults.DEFAULT_MAX_INDEXED_CATEGORY_PAGE : value;
+      const value = getSeoCategoryRobotsNoIndex(1);
+      return value > 0 ? value : 1;
     });
 
     return computed((): string => {
@@ -244,8 +239,7 @@ export const useUrlPageMeta: UseUrlPageMetaReturn = () => {
         return '';
       }
 
-      const limitsIndexing = maxIndexedPage.value !== defaults.INDEX_ALL_CATEGORY_PAGES;
-      if (limitsIndexing && currentPage.value > maxIndexedPage.value) {
+      if (currentPage.value >= maxIndexedPage.value + 1) {
         return 'noindex, follow';
       }
       return categoryGetters.getCategoryRobots(productsCatalog.value.category);
