@@ -7,6 +7,9 @@ const myAccount: MyAccountPageObject = new MyAccountPageObject();
 const readonlyCheckout = new ReadonlyCheckoutPageObject();
 const cartPage = new CartPageObject();
 
+const payPalEmail = Cypress.env('E2E_TEST_PAYPAL_EMAIL') ?? '';
+const payPalPassword = Cypress.env('E2E_TEST_PAYPAL_PASSWORD') ?? '';
+
 beforeEach(() => {
   cy.resetPopupStub();
   cy.clearCookies();
@@ -19,11 +22,7 @@ describe('PayPal Express Flows', () => {
     cy.intercept('/plentysystems/getSession').as('getSession');
     cy.visitAndHydrate(`/de${paths.cart}`);
     cy.wait(['@getSession', '@getPayPalSettings']);
-    cy.env(['E2E_TEST_PAYPAL_EMAIL', 'E2E_TEST_PAYPAL_PASSWORD']).then(
-      ({ E2E_TEST_PAYPAL_EMAIL, E2E_TEST_PAYPAL_PASSWORD }) => {
-        cy.paypalFlow(E2E_TEST_PAYPAL_EMAIL ?? '', E2E_TEST_PAYPAL_PASSWORD ?? '', true);
-      },
-    );
+    cy.paypalFlow(payPalEmail, payPalPassword, true);
     readonlyCheckout.waitUntilDataIsLoaded().acceptTerms().placeOrderButton().displaySuccessPage().displayFullyPaidDe();
   });
 
@@ -36,14 +35,10 @@ describe('PayPal Express Flows', () => {
     myAccount.successLogin();
     cy.wait('@doLogin');
     cy.wait('@getSession');
-    myAccount.waitForLoginRedirect();
 
     cartPage.openCart();
-    cy.env(['E2E_TEST_PAYPAL_EMAIL', 'E2E_TEST_PAYPAL_PASSWORD']).then(
-      ({ E2E_TEST_PAYPAL_EMAIL, E2E_TEST_PAYPAL_PASSWORD }) => {
-        cy.paypalFlow(E2E_TEST_PAYPAL_EMAIL ?? '', E2E_TEST_PAYPAL_PASSWORD ?? '', false);
-      },
-    );
+    cy.wait(['@getSession']);
+    cy.paypalFlow(payPalEmail, payPalPassword, false);
 
     readonlyCheckout.waitUntilDataIsLoaded().acceptTerms().placeOrderButton().displaySuccessPage().displayFullyPaidEn();
   });

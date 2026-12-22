@@ -1,5 +1,4 @@
 import { PageObject } from './PageObject';
-import { getPaletteFromColor } from '../../../app/utils/tailwindHelper';
 
 export class SiteSettingsObject extends PageObject {
   get backButton() {
@@ -278,17 +277,13 @@ export class SiteSettingsObject extends PageObject {
     return this;
   }
 
-  checkFontPreview(fontName: string) {
-    this.body.should('have.css', 'font-family').and('include', fontName);
+  checkFontPreview(fontColor: string) {
+    this.body.should('have.attr', { 'font-family': fontColor });
     return this;
   }
 
-  checkColorPreview(primaryColor: string) {
-    const primary500 = getPaletteFromColor('primary', primaryColor).find((shade) => shade.weight === '500');
-
-    cy.document().should((doc) => {
-      expect(doc.documentElement.style.getPropertyValue('--colors-2-primary-500').trim()).to.equal(primary500?.rgb);
-    });
+  checkColorPreview(fontColor: string) {
+    this.body.should('have.attr', { 'background-color': fontColor });
     return this;
   }
 

@@ -1,3 +1,0 @@
-## Email
-
-support@example.com

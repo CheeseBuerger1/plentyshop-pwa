@@ -2,11 +2,8 @@ import axios from 'axios';
 import { appendResponseHeader, createError, defineEventHandler, getRequestHeader, readBody } from 'h3';
 import { useRuntimeConfig } from '#imports';
 import {
-  CLIENT_IP_HEADER,
   IO_SHIPPING_COUNTRY_PATH,
-  VIEWER_ADDRESS_HEADER,
   getMiddlewareUserAgent,
-  getViewerIp,
   parseLocale,
   parseShippingCountryId,
   toBrowserSetCookies,
@@ -42,8 +39,6 @@ export default defineEventHandler(async (event) => {
   }
 
   const apiEndpoint = String(useRuntimeConfig().public.apiEndpoint ?? '').replace(/\/+$/, '');
-  /* The visitor's IP address, as the middleware passes it on with every other call of the session (shop-api 0.192) */
-  const viewerIp = getViewerIp(getRequestHeader(event, VIEWER_ADDRESS_HEADER));
   try {
     const response = await $fetch.raw(`${apiEndpoint}${IO_SHIPPING_COUNTRY_PATH}`, {
       method: 'POST',
@@ -54,7 +49,6 @@ export default defineEventHandler(async (event) => {
         'user-agent': getMiddlewareUserAgent(getRequestHeader(event, 'user-agent'), axios.VERSION),
         /* Without the language PlentyONE switches the session to the default one, which resets the country again */
         ...(locale && { locale }),
-        ...(viewerIp && { [CLIENT_IP_HEADER]: viewerIp }),
       },
     });
     /*
