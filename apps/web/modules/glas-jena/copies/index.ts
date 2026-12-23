@@ -4,13 +4,19 @@ import {
   toModuleRegisterForm,
   toModuleRegisterPage,
 } from './addressFormCopy';
-import { toModuleContactInformation, toModuleOrderAddressData } from './displayCopy';
+import {
+  toModuleContactInformation,
+  toModuleOrderAddressData,
+  toModulePayPalExpressButton,
+  toModulePayPalPayLaterBanner,
+} from './displayCopy';
 import type { ModuleCopy } from './types';
 
 /**
  * The module's copies of original files and how each is made from its original (the address forms per country, see
- * docs/adressformate.md). upstreamContractAddress.spec.ts checks every copy against its original; after an update of
- * the shop, `npx jiti modules/glas-jena/copies/generate.ts` (in apps/web) makes them again.
+ * docs/adressformate.md, and PayPal's button and banner). upstreamContractAddress.spec.ts checks every copy against
+ * its original; after an update of the shop, `npx jiti modules/glas-jena/copies/generate.ts` (in apps/web) makes them
+ * again.
  */
 export const MODULE_COPIES: ModuleCopy[] = [
   {
@@ -37,6 +43,16 @@ export const MODULE_COPIES: ModuleCopy[] = [
     file: 'components/GlasJenaContactInformation.vue',
     original: 'components/ContactInformation/ContactInformation.vue',
     make: toModuleContactInformation,
+  },
+  {
+    file: 'components/GlasJenaPayPalExpressButton.vue',
+    original: '../modules/paypal/runtime/components/PayPalExpressButton.vue',
+    make: toModulePayPalExpressButton,
+  },
+  {
+    file: 'components/GlasJenaPayPalPayLaterBanner.vue',
+    original: '../modules/paypal/runtime/components/PayPalPayLaterBanner.vue',
+    make: toModulePayPalPayLaterBanner,
   },
   { file: 'pages/GlasJenaRegister.vue', original: 'pages/register.vue', make: toModuleRegisterPage },
   {

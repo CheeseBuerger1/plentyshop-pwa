@@ -43,10 +43,7 @@ export const COMPONENT_OVERRIDES: Record<string, string> = {
   PaymentButtons: './runtime/components/GlasJenaPaymentButtons.vue',
   CheckoutGeneralTerms: './runtime/components/GlasJenaCheckoutGeneralTerms.vue',
   GuaranteeNotice: './runtime/components/GlasJenaNoGuaranteeNotice.vue',
-  /*
-   * Shipping methods of the checkout: with the logo of the parcel service, the price on one line, fetched again when
-   * the articles change
-   */
+  /* Shipping methods of the checkout: parcel service logo, price on one line, fetched again when articles change */
   ShippingMethod: './runtime/components/GlasJenaShippingMethod.vue',
   /* Consent to pass the e-mail on to the parcel service: short label like the LTS shop, full text behind a button */
   ShippingPrivacy: './runtime/components/GlasJenaShippingPrivacy.vue',
@@ -85,6 +82,9 @@ export const COMPONENT_OVERRIDES: Record<string, string> = {
   OrderAddressData: './runtime/components/GlasJenaOrderAddressData.vue',
   /* E-mail of the checkout marked as required for screen readers (aria-required) */
   ContactInformation: './runtime/components/GlasJenaContactInformation.vue',
+  /* PayPal express: also works with an address abroad, see the two PayPal copies in copies/displayCopy.ts */
+  PayPalExpressButton: './runtime/components/GlasJenaPayPalExpressButton.vue',
+  PayPalPayLaterBanner: './runtime/components/GlasJenaPayPalPayLaterBanner.vue',
 };
 
 /**
