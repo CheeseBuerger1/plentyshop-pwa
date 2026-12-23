@@ -151,7 +151,7 @@
         </NuxtLink>
       </header>
 
-      <div v-if="isSearchOpen" class="gj-header__search" data-testid="gj-header-search-panel">
+      <div v-if="isSearchOpen" ref="searchPanel" class="gj-header__search" data-testid="gj-header-search-panel">
         <UiSearch class="w-full !py-0" :close="closeSearch" />
       </div>
 
@@ -297,9 +297,16 @@ const onLanguageLinkClick = async (event: MouseEvent) => {
 };
 
 const isSearchOpen = ref(false);
+const searchPanel = ref<HTMLElement | null>(null);
 
-const toggleSearch = () => {
+/**
+ * Opening the search puts the cursor into its field, so typing works at once. Only `nextTick` in between, no timer:
+ * iPhones show the keyboard only if the field is focused while the tap is still being handled.
+ */
+const toggleSearch = async () => {
   isSearchOpen.value = !isSearchOpen.value;
+  await nextTick();
+  searchPanel.value?.querySelector('input')?.focus();
 };
 
 const closeSearch = () => {
