@@ -1894,8 +1894,11 @@ html[data-gj-not-orderable] .font-body [data-testid='purchase-card'] [data-testi
 /*
  * The cookie button (layer `z-cookiebar`) would lie on top of any open dialog (login, addresses, password …, all
  * on the backdrop UiOverlay) and cover its last lines on phones; it is not needed while a dialog is open.
+ * The banner itself as well, as long as nothing has been chosen: on phones it covered "Zur Kasse" and PayPal in the
+ * cart window, and a tap on it closed that window. It is back as soon as the dialog is closed; until then nothing
+ * that needs a consent is loaded.
  */
-body:has([data-testid='overlay']) [data-testid='cookie-bar-open-btn'] {
+body:has([data-testid='overlay']) :is([data-testid='cookie-bar-open-btn'], [data-testid='gj-cookiebar']) {
   display: none;
 }
 

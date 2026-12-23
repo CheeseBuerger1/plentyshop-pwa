@@ -53,7 +53,7 @@ const mountHeader = () =>
           template: `<button data-testid="gj-mobile-nav" @click="$emit('openLogin', '${AUTH_VIEW_REGISTER}')" />`,
         },
         LanguageSelector: true,
-        UiSearch: true,
+        UiSearch: { template: '<input data-testid="search-field" />' },
         UiModal: { template: '<section><slot /></section>' },
         LoginComponent: {
           emits: ['loggedIn'],
@@ -290,6 +290,17 @@ describe('GlasJenaHeaderBlocks', () => {
     await wrapper.find('[data-testid="gj-header-search"]').trigger('click');
 
     expect(wrapper.find('[data-testid="gj-header-search-panel"]').exists()).toBe(false);
+  });
+
+  it('should put the cursor into the search field when the search is opened', async () => {
+    const wrapper = await mountHeader();
+    const focus = vi.spyOn(HTMLInputElement.prototype, 'focus');
+
+    await wrapper.get('[data-testid="gj-header-search"]').trigger('click');
+    await flushPromises();
+
+    expect(focus.mock.contexts).toEqual([wrapper.get('[data-testid="search-field"]').element]);
+    focus.mockRestore();
   });
 
   it('should close the search panel when moving to another page', async () => {

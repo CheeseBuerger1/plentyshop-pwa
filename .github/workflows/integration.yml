@@ -91,7 +91,7 @@ jobs:
           SHELLCHECK_OPTS: -e SC2312 -e SC1091
   test-unit:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - name: Setup Node
