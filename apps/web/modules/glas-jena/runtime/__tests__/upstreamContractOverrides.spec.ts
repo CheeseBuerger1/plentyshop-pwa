@@ -24,7 +24,11 @@ const componentFile = (name: string) => {
   const prefixed = words
     .slice(1)
     .map((_, index) => `components/${words.slice(0, index + 1).join('')}/${words.slice(index + 1).join('')}.vue`);
-  return [`${path}.vue`, `${path}/${fileName}.vue`, ...prefixed].find((file) => existsSync(join(APP_DIR, file)));
+  /* PayPal's button and banner come from the shop's module paypal */
+  const paypal = `../modules/paypal/runtime/components/${name}.vue`;
+  return [`${path}.vue`, `${path}/${fileName}.vue`, ...prefixed, paypal].find((file) =>
+    existsSync(join(APP_DIR, file)),
+  );
 };
 
 describe('upstream contract of the glas-jena module: replaced components', () => {
