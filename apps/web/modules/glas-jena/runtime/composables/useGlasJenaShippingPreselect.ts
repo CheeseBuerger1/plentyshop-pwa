@@ -26,6 +26,9 @@ const getSessionStorage = (): FlagStorage | undefined => {
  * checked again when it changes. Watches
  * the country of the cart as well: the checkout fetches the cart and the methods at the same time after a new address.
  * Only in the browser. Call it in the setup of a component before any `await`, so the watcher stops with it.
+ *
+ * Returns a function for the customer's own choice: it notes the methods on offer as seen, so that a later change of
+ * `when` alone does not replace the choice (the page after PayPal express).
  */
 export const useGlasJenaShippingPreselect = (
   methods: Ref<ShippingMethod[]>,
@@ -33,7 +36,7 @@ export const useGlasJenaShippingPreselect = (
   when: () => boolean = () => true,
 ) => {
   if (import.meta.server) {
-    return;
+    return () => {};
   }
   const { data: cart } = useCart();
   const countryId = computed(() => cart.value?.shippingCountryId);
@@ -55,4 +58,10 @@ export const useGlasJenaShippingPreselect = (
     },
     { immediate: true },
   );
+
+  return () => {
+    if (methods.value.length > 0) {
+      writeShippingChoiceKey(getSessionStorage(), getShippingChoiceKey(countryId.value, methods.value));
+    }
+  };
 };

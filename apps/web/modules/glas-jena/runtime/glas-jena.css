@@ -2052,6 +2052,25 @@ body:has([data-testid='overlay']) :is([data-testid='cookie-bar-open-btn'], [data
 }
 
 /*
+ * "Kauf abbrechen" on the page after PayPal express (GlasJenaReadonlyCheckout.vue): the same outline button, it looked
+ * like plain text (found by the shop owner, 2026-12-24). `currentColor`: grey while disabled, like the original.
+ */
+.font-body [data-testid='cancel-paypal-order-button'] {
+  /* The border adds 2 px: the padding is 1 px smaller, so the button stays 48 px high */
+  padding-block: calc(0.75rem - 1px);
+  border: 1px solid currentColor;
+  background-color: #fff;
+}
+
+.font-body [data-testid='cancel-paypal-order-button']:not(:disabled) {
+  color: var(--gj-button-bg);
+}
+
+.font-body [data-testid='cancel-paypal-order-button']:not(:disabled):hover {
+  background-color: #eef2f5;
+}
+
+/*
  * Cart page (GlasJenaCart.vue), like the LTS cart: no "Zurück" button of the checkout layout above it (the LTS cart
  * has none, the browser goes back anyway); its row also holds the page heading, which the banner replaces.
  */

@@ -3,7 +3,7 @@
  * comment. Run in apps/web after an update of the shop when upstreamContractAddress.spec.ts reports a changed original:
  *   npx jiti modules/glas-jena/copies/generate.ts
  * A rule that no longer finds its place in the original stops with an error naming it; adapt it in
- * addressFormCopy.ts or displayCopy.ts.
+ * addressFormCopy.ts, checkoutCopy.ts or displayCopy.ts.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

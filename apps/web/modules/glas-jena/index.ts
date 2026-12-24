@@ -36,10 +36,7 @@ export const COMPONENT_OVERRIDES: Record<string, string> = {
   OrderReturnItems: './runtime/components/GlasJenaNoReturns.vue',
   /* No coupons in the shop: the coupon field of the checkout renders nothing (the cart page's copy has none) */
   Coupon: './runtime/components/GlasJenaNoCoupon.vue',
-  /*
-   * Checkout: "Ihre gesetzlichen Gewährleistungsrechte" and the terms note above the buy button, the terms without
-   * checkbox (wish of the shop owner); the guarantee link below the button renders nothing
-   */
+  /* Checkout: legal notes above the buy button, terms without checkbox, no guarantee link (wishes of the shop owner) */
   PaymentButtons: './runtime/components/GlasJenaPaymentButtons.vue',
   CheckoutGeneralTerms: './runtime/components/GlasJenaCheckoutGeneralTerms.vue',
   GuaranteeNotice: './runtime/components/GlasJenaNoGuaranteeNotice.vue',
@@ -201,6 +198,8 @@ export const PAGE_OVERRIDES: Record<string, string> = {
   '/pages/search.vue': './runtime/pages/GlasJenaSearch.vue',
   /* Cart like the LTS shop: introduction, country of delivery and shipping method below the articles, no "Zurück" */
   '/pages/cart.vue': './runtime/pages/GlasJenaCart.vue',
+  /* After PayPal express: shipping method can be changed, payment methods shown, see copies/checkoutCopy.ts */
+  '/pages/readonly-checkout.vue': './runtime/pages/GlasJenaReadonlyCheckout.vue',
   /* Registration: the address part per country like the checkout, see utils/addressFormats.ts */
   '/pages/register.vue': './runtime/pages/GlasJenaRegister.vue',
 };
