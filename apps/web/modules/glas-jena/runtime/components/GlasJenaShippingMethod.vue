@@ -9,6 +9,7 @@
     (useGlasJenaShippingPreselect, as on the cart page);
   - the chosen method follows the cart when none on offer is chosen, e.g. back from an address abroad to Germany: the
     payment methods took no click until the articles changed (getShippingMethodToSync).
+  `preselect` (only GlasJenaReadonlyCheckout.vue sets it): false chooses no method beforehand.
 -->
 <template>
   <div data-testid="shipping-method" class="@md:px-4 my-6">
@@ -34,7 +35,7 @@
             :disabled="disabled"
             :amount="getShippingAmount(shippingProviderGetters.getShippingAmount(method))"
             :delivery-days="getDeliveryDaysText(shippingProviderGetters.getParcelServicePresetId(method))"
-            @select="updateShippingMethod"
+            @select="chooseShippingMethod"
           />
         </div>
 
@@ -73,7 +74,11 @@ import GlasJenaShippingMethodTile from './GlasJenaShippingMethodTile.vue';
 import { formatShippingAmount } from '../utils/shippingAmount';
 import { getShippingMethodToSync } from '../utils/cartShipping';
 
-const { disabled = false, loading = false } = defineProps<ShippingMethodProps>();
+const {
+  disabled = false,
+  loading = false,
+  preselect = true,
+} = defineProps<ShippingMethodProps & { preselect?: boolean }>();
 const { hasCheckoutAddress } = useCheckoutAddress(AddressType.Shipping);
 const emit = defineEmits<CheckoutShippingEmits>();
 
@@ -124,13 +129,19 @@ const updateShippingMethod = (shippingId: string) => {
 
 /*
  * The cheapest method when the methods on offer change, through the checkout page like a click on a tile; not while
- * the page loads or is busy (the read-only checkout is always `disabled`)
+ * the page loads or is busy
  */
-useGlasJenaShippingPreselect(
+const rememberShippingMethods = useGlasJenaShippingPreselect(
   shippingMethods,
   updateShippingMethod,
-  () => hasCheckoutAddress.value && !loading && !disabled,
+  () => hasCheckoutAddress.value && !loading && !disabled && preselect,
 );
+
+/* A click on a tile */
+const chooseShippingMethod = (shippingId: string) => {
+  rememberShippingMethods();
+  updateShippingMethod(shippingId);
+};
 
 const getShippingAmount = (amount: string) => formatShippingAmount(amount, t('shipping.method.free'), format);
 </script>

@@ -204,13 +204,31 @@ describe('GlasJenaShippingMethod', () => {
     wrapper.unmount();
   });
 
-  it('should choose nothing in the read-only checkout', async () => {
+  it('should choose nothing after PayPal express while the total is the approved one, but once it differs', async () => {
     checkout.shippingMethods = ref(methods(28.1));
     setCart({ shippingProfileId: 25 });
-    const wrapper = await mountSuspended(GlasJenaShippingMethod, { props: { disabled: true } });
+    const wrapper = await mountSuspended(GlasJenaShippingMethod, { props: { preselect: false } });
     await flushPromises();
 
     expect(wrapper.emitted('update:shippingMethod')).toBeUndefined();
+
+    await wrapper.setProps({ preselect: true });
+    await flushPromises();
+
+    expect(wrapper.emitted('update:shippingMethod')).toEqual([['30']]);
+    wrapper.unmount();
+  });
+
+  it('should keep the choice of the customer that makes the total differ after PayPal express', async () => {
+    checkout.shippingMethods = ref(methods(28.1));
+    const wrapper = await mountSuspended(GlasJenaShippingMethod, { props: { preselect: false } });
+
+    await wrapper.get('[data-testid="gj-shipping-method-25"]').trigger('click');
+    setCart({ shippingProfileId: 25 });
+    await wrapper.setProps({ preselect: true });
+    await flushPromises();
+
+    expect(wrapper.emitted('update:shippingMethod')).toEqual([['25']]);
     wrapper.unmount();
   });
 });

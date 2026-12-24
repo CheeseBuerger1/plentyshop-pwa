@@ -4,6 +4,7 @@ import {
   toModuleRegisterForm,
   toModuleRegisterPage,
 } from './addressFormCopy';
+import { toModuleReadonlyCheckout } from './checkoutCopy';
 import {
   toModuleContactInformation,
   toModuleOrderAddressData,
@@ -14,7 +15,7 @@ import type { ModuleCopy } from './types';
 
 /**
  * The module's copies of original files and how each is made from its original (the address forms per country, see
- * docs/adressformate.md, and PayPal's button and banner). upstreamContractAddress.spec.ts checks every copy against
+ * docs/adressformate.md, and PayPal's button, banner and page). upstreamContractAddress.spec.ts checks every copy against
  * its original; after an update of the shop, `npx jiti modules/glas-jena/copies/generate.ts` (in apps/web) makes them
  * again.
  */
@@ -53,6 +54,11 @@ export const MODULE_COPIES: ModuleCopy[] = [
     file: 'components/GlasJenaPayPalPayLaterBanner.vue',
     original: '../modules/paypal/runtime/components/PayPalPayLaterBanner.vue',
     make: toModulePayPalPayLaterBanner,
+  },
+  {
+    file: 'pages/GlasJenaReadonlyCheckout.vue',
+    original: 'pages/readonly-checkout.vue',
+    make: toModuleReadonlyCheckout,
   },
   { file: 'pages/GlasJenaRegister.vue', original: 'pages/register.vue', make: toModuleRegisterPage },
   {
