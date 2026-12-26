@@ -1,6 +1,7 @@
 import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime';
 import { flushPromises } from '@vue/test-utils';
 import type { Order } from '@plentymarkets/shop-api';
+import { useGlasJenaDeclinedPayments } from '../../composables/useGlasJenaDeclinedPayments';
 import GlasJenaConfirmationPageContent from '../GlasJenaConfirmationPageContent.vue';
 
 const customerState = vi.hoisted(() => ({ isAuthorized: true }));
@@ -120,5 +121,77 @@ describe('GlasJenaConfirmationPageContent bank details', () => {
     const wrapper = await mountContent(createOrder(hoursAgo(2), 8));
 
     expect(wrapper.find('[data-testid="bank-details"]').exists()).toBe(false);
+  });
+});
+
+describe('GlasJenaConfirmationPageContent declined payment', () => {
+  /* Only inside the tests: the state needs the Nuxt app */
+  const setDeclined = (orderId: number, declined: boolean) =>
+    useGlasJenaDeclinedPayments().setDeclined(orderId, declined);
+  const createDeclinedOrder = (changes: Record<string, unknown> = {}, statusId = 3, paymentStatus = 'unpaid') =>
+    ({
+      ...createOrder(hoursAgo(1), statusId, paymentStatus),
+      paymentBankDetails: null,
+      allowPaymentMethodSwitchFrom: true,
+      ...changes,
+    }) as unknown as ReturnType<typeof createOrder>;
+  const isShown = (wrapper: Awaited<ReturnType<typeof mountContent>>) =>
+    wrapper.find('[data-testid="gj-payment-declined"]').exists();
+
+  beforeEach(() => setDeclined(4711, true));
+  afterEach(() => setDeclined(4711, false));
+
+  it('should say that the payment was declined instead of thanking, with the way to the payment', async () => {
+    const wrapper = await mountContent(createDeclinedOrder());
+
+    expect(wrapper.get('[data-testid="gj-payment-declined"]').attributes('role')).toBe('alert');
+    expect(wrapper.get('[data-testid="gj-payment-declined-heading"]').text()).toContain('declined');
+    expect(wrapper.get('[data-testid="gj-payment-declined"]').text()).toContain('4711');
+    expect(wrapper.find('[data-testid="success-header"]').exists()).toBe(false);
+
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    await wrapper.get('[data-testid="gj-payment-declined-button"]').trigger('click');
+    expect(scroll).toHaveBeenCalled();
+    scroll.mockRestore();
+  });
+
+  it('should only speak of another payment method if the setting of the shop allows to change it', async () => {
+    const { updateSetting } = useSiteSettings('enableOrderChangePaymentMethod');
+    const getText = async () =>
+      (await mountContent(createDeclinedOrder())).get('[data-testid="gj-payment-declined"]').text();
+
+    updateSetting('false');
+    expect(await getText()).not.toContain('another payment method');
+    updateSetting('true');
+    expect(await getText()).toContain('another payment method');
+  });
+
+  it('should point to the contact page when the order cannot be paid again', async () => {
+    const wrapper = await mountContent(createDeclinedOrder({ allowPaymentMethodSwitchFrom: false }));
+
+    expect(wrapper.find('[data-testid="gj-payment-declined-button"]').exists()).toBe(false);
+    expect(wrapper.find('[data-testid="gj-payment-declined-contact"]').exists()).toBe(true);
+  });
+
+  it('should thank as usual once the order is paid, cancelled, or changed to prepayment or invoice', async () => {
+    const orders = [
+      createDeclinedOrder({}, 5, 'paid'),
+      createDeclinedOrder({}, 8),
+      createDeclinedOrder({ paymentBankDetails: { iban: 'DE00' } }),
+      createDeclinedOrder({ paymentMethodKey: 'PAYPAL_PAY_UPON_INVOICE', allowPaymentMethodSwitchFrom: false }),
+    ];
+    for (const order of orders) {
+      const wrapper = await mountContent(order);
+      expect(isShown(wrapper)).toBe(false);
+      expect(wrapper.find('[data-testid="success-header"]').exists()).toBe(true);
+    }
+  });
+
+  it('should not say it for another order', async () => {
+    setDeclined(4711, false);
+    setDeclined(4712, true);
+
+    expect(isShown(await mountContent(createDeclinedOrder()))).toBe(false);
+    setDeclined(4712, false);
   });
 });

@@ -6,7 +6,7 @@
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { IMPORT_OVERRIDES } from '../../index';
+import { IMPORT_OVERRIDES } from '../../importOverrides';
 
 /* Vitest runs in apps/web (the Nuxt test environment gives no file URL for this module) */
 const APP_DIR = join(process.cwd(), 'app');
@@ -18,6 +18,7 @@ const REPLACED_IMPORT_FILES = [
   'composables/useSearch/useSearchSuggestions.ts',
   'composables/useStructuredData/useStructuredData.ts',
   'composables/useGooglePay/useGooglePay.ts',
+  '../modules/paypal/runtime/composables/usePayPal/usePayPal.ts',
 ];
 
 describe('upstream contract of the glas-jena module: search preview', () => {
@@ -26,7 +27,7 @@ describe('upstream contract of the glas-jena module: search preview', () => {
     IMPORT_OVERRIDES.forEach((override, index) => {
       const file = REPLACED_IMPORT_FILES[index] ?? '';
       expect(existsSync(join(APP_DIR, file))).toBe(true);
-      expect(override.file.test(`/app/${file}`)).toBe(true);
+      expect(override.file.test(join(APP_DIR, file).replace(/\\/g, '/'))).toBe(true);
       expect(readApp(file)).toContain(`export const ${override.name}`);
     });
   });
