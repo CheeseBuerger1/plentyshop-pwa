@@ -17,7 +17,7 @@ import { GLAS_JENA_STORE_KEY, getStoreJsonLd } from '../utils/store';
 const HOME_ROUTE_NAME = 'index';
 
 /**
- * The shop's `useStructuredData` (replaces the auto-import, see IMPORT_OVERRIDES in the module's index.ts), with
+ * The shop's `useStructuredData` (replaces the auto-import, see importOverrides.ts), with
  * these changes:
  * - the Product JSON-LD takes the item's meta description as `description` instead of the long HTML description,
  *   and its GTIN-13 from the variation's barcodes when PlentyONE delivers none (see `withGtin13`); availability and

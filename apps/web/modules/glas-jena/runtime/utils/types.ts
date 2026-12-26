@@ -220,3 +220,11 @@ export interface HeadTagLike {
   tag: string;
   props: Record<string, string>;
 }
+
+/** What declinedPayment.ts reads of PayPal's answer; every part may be missing. */
+export interface PayPalAnswer {
+  result?: {
+    status?: string;
+    purchase_units?: { payments?: { captures?: { status?: string }[] } }[];
+  };
+}

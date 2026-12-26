@@ -2,7 +2,7 @@ import { useGooglePay as useShopGooglePay } from '~/composables/useGooglePay/use
 import { getGooglePayEnvironment } from '../utils/googlePay';
 
 /**
- * The shop's `useGooglePay` (replaces the auto-import, see IMPORT_OVERRIDES in the module's index.ts), whose
+ * The shop's `useGooglePay` (replaces the auto-import, see importOverrides.ts), whose
  * Google Pay client is live when PlentyONE's PayPal runs live (see `getGooglePayEnvironment`): `initialize` and
  * `checkIsEligible` replace the client that the original creates, the rest is the original.
  */
