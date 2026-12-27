@@ -19,6 +19,7 @@ const REPLACED_IMPORT_FILES = [
   'composables/useStructuredData/useStructuredData.ts',
   'composables/useGooglePay/useGooglePay.ts',
   '../modules/paypal/runtime/composables/usePayPal/usePayPal.ts',
+  'composables/useCheckout/useCheckout.ts',
 ];
 
 describe('upstream contract of the glas-jena module: search preview', () => {

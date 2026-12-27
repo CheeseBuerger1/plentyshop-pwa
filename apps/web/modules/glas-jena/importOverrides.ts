@@ -7,6 +7,7 @@
  * - `useStructuredData`: wraps the original; the Product JSON-LD takes the meta description, see utils/seo.ts
  * - `useGooglePay`: wraps the original; Google Pay runs live when PayPal does, see utils/googlePay.ts
  * - `usePayPal`: wraps the original; notes declined payments for the order confirmation, see useGlasJenaPayPal.ts
+ * - `useCheckout`: wraps the original; marks an address that is not saved yet, see useGlasJenaCheckout.ts
  */
 export const IMPORT_OVERRIDES = [
   {
@@ -33,5 +34,10 @@ export const IMPORT_OVERRIDES = [
     name: 'usePayPal',
     file: /\/modules\/paypal\/runtime\/composables\/usePayPal\/usePayPal(\.ts)?$/,
     replacement: './runtime/composables/useGlasJenaPayPal',
+  },
+  {
+    name: 'useCheckout',
+    file: /\/app\/composables\/useCheckout\/useCheckout(\.ts)?$/,
+    replacement: './runtime/composables/useGlasJenaCheckout',
   },
 ];
