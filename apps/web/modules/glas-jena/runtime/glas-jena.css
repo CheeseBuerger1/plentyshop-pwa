@@ -1464,6 +1464,20 @@ div:has(> svg[data-testid='favorite']) {
 }
 
 /*
+ * Address of the checkout filled in but not saved, and the customer orders (wish of the shop owner, 2026-12-27): the
+ * section lights up reddish instead of light blue (the original adds the classes for a second), and the save button
+ * keeps a red frame until the address is saved (useGlasJenaCheckout.ts). The keyboard focus stays visible as usual.
+ */
+.font-body :is(#shipping-address, #billing-address).bg-primary-50 {
+  background-color: #fee2e2;
+}
+
+.font-body [data-gj-unsaved] button[type='submit']:not(:focus-visible) {
+  outline: 2px solid var(--gj-error);
+  outline-offset: 2px;
+}
+
+/*
  * Phone number field with country selection (UiTelephoneInput, vue-tel-input; e.g. the PayPal purchase on account):
  * its frame is a ring as well, which the flat look removes – the field was hardly visible (found by the shop owner,
  * 2026-10-24). Frame, height, 16 px text, focus and error like the other fields.
